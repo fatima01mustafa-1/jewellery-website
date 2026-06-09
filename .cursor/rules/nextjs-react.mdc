@@ -1,0 +1,25 @@
+---
+description: Next.js and React patterns for this codebase
+globs: "**/*.{ts,tsx}"
+alwaysApply: false
+---
+
+# Next.js & React
+
+```tsx
+// ✅ Server page fetches data directly
+import { getProductBySlug } from "@/lib/data/products";
+
+export default async function Page({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
+  const product = getProductBySlug(slug);
+}
+
+// ✅ Client only when needed (forms, scroll, accordion)
+"use client";
+```
+
+- Use `@/` import alias
+- `generateStaticParams` for product slugs
+- `searchParams` and `params` are Promises in Next.js 15
+- Link with `next/link`, images with `next/image` and explicit `sizes`
