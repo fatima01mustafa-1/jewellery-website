@@ -62,6 +62,8 @@ export async function createHostedCheckoutSession(
     }
   }
 
+  // Official Express Checkout docs / SDK examples only demonstrate metadata.order_id.
+  // Sending order_number causes: {"error":"unsupported meta key order_number"}
   const sessionRes = await safepay.payments.session.setup({
     merchant_api_key: config.apiKey,
     intent: "CYBERSOURCE",
@@ -71,7 +73,6 @@ export async function createHostedCheckoutSession(
     amount: amountPaisa,
     metadata: {
       order_id: input.orderId,
-      order_number: input.orderNumber,
     },
     include_fees: false,
     ...(userToken ? { user: userToken } : {}),
