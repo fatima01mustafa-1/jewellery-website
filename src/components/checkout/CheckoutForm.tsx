@@ -5,15 +5,98 @@ import { MaterialIcon } from "@/components/ui/MaterialIcon";
 import { LuxuryButton } from "@/components/ui/LuxuryButton";
 import { clearCart, useCart } from "@/lib/cart/store";
 
-const inputClass =
-  "w-full bg-transparent border-b border-outline-variant py-3.5 text-on-surface placeholder:text-on-surface-variant/50 focus:border-primary focus:outline-none transition-colors duration-200 disabled:opacity-60";
+const inputBase =
+  "w-full bg-transparent border-b py-3.5 text-on-surface placeholder:text-on-surface-variant/50 focus:outline-none transition-colors duration-200 disabled:opacity-60";
+const inputOk = "border-outline-variant focus:border-primary";
+const inputErr = "border-primary focus:border-primary";
+
+type FieldKey =
+  | "first-name"
+  | "last-name"
+  | "email"
+  | "phone"
+  | "address"
+  | "city"
+  | "postcode"
+  | "country";
+
+type FieldErrors = Partial<Record<FieldKey, string>>;
+
+type FormValues = {
+  "first-name": string;
+  "last-name": string;
+  email: string;
+  phone: string;
+  address: string;
+  "address-2": string;
+  city: string;
+  postcode: string;
+  country: string;
+};
+
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+/** Allows +country, spaces, dashes; requires 10–15 digits */
+const PHONE_RE = /^\+?[\d\s()-]{10,20}$/;
+
+function digitCount(phone: string): number {
+  return phone.replace(/\D/g, "").length;
+}
+
+function validateValues(values: FormValues): FieldErrors {
+  const errors: FieldErrors = {};
+
+  if (!values["first-name"].trim()) errors["first-name"] = "First name is required.";
+  if (!values["last-name"].trim()) errors["last-name"] = "Last name is required.";
+
+  if (!values.email.trim()) {
+    errors.email = "Email is required.";
+  } else if (!EMAIL_RE.test(values.email.trim())) {
+    errors.email = "Enter a valid email address.";
+  }
+
+  if (!values.phone.trim()) {
+    errors.phone = "Phone number is required.";
+  } else if (!PHONE_RE.test(values.phone.trim()) || digitCount(values.phone) < 10) {
+    errors.phone = "Enter a valid phone number (at least 10 digits).";
+  }
+
+  if (!values.address.trim()) errors.address = "Address is required.";
+  if (!values.city.trim()) errors.city = "City is required.";
+  if (!values.postcode.trim()) errors.postcode = "Postcode is required.";
+  if (!values.country.trim()) errors.country = "Country is required.";
+
+  return errors;
+}
 
 export function CheckoutForm() {
   const { items, hydrated } = useCart();
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
+  const [values, setValues] = useState<FormValues>({
+    "first-name": "",
+    "last-name": "",
+    email: "",
+    phone: "",
+    address: "",
+    "address-2": "",
+    city: "",
+    postcode: "",
+    country: "Pakistan",
+  });
   const idempotencyRef = useRef<string | null>(null);
   const formId = useId();
+
+  function updateField<K extends keyof FormValues>(key: K, value: FormValues[K]) {
+    setValues((prev) => ({ ...prev, [key]: value }));
+    if (key in fieldErrors) {
+      setFieldErrors((prev) => {
+        const next = { ...prev };
+        delete next[key as FieldKey];
+        return next;
+      });
+    }
+  }
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -29,8 +112,15 @@ export function CheckoutForm() {
       return;
     }
 
-    const form = e.currentTarget;
-    const data = new FormData(form);
+    const errors = validateValues(values);
+    setFieldErrors(errors);
+    if (Object.keys(errors).length > 0) {
+      setError("Please correct the highlighted fields.");
+      const firstKey = Object.keys(errors)[0];
+      const el = document.getElementById(firstKey);
+      el?.focus();
+      return;
+    }
 
     if (!idempotencyRef.current) {
       idempotencyRef.current =
@@ -42,15 +132,15 @@ export function CheckoutForm() {
     const payload = {
       idempotencyKey: idempotencyRef.current,
       customer: {
-        firstName: String(data.get("first-name") ?? ""),
-        lastName: String(data.get("last-name") ?? ""),
-        email: String(data.get("email") ?? ""),
-        phone: String(data.get("phone") ?? ""),
-        addressLine1: String(data.get("address") ?? ""),
-        addressLine2: String(data.get("address-2") ?? "") || undefined,
-        city: String(data.get("city") ?? ""),
-        postcode: String(data.get("postcode") ?? ""),
-        country: String(data.get("country") ?? "Pakistan"),
+        firstName: values["first-name"].trim(),
+        lastName: values["last-name"].trim(),
+        email: values.email.trim(),
+        phone: values.phone.trim(),
+        addressLine1: values.address.trim(),
+        addressLine2: values["address-2"].trim() || undefined,
+        city: values.city.trim(),
+        postcode: values.postcode.trim(),
+        country: values.country.trim(),
       },
       items: items.map((i) => ({
         productId: i.productId,
@@ -82,11 +172,11 @@ export function CheckoutForm() {
         return;
       }
 
-      if (!json.checkoutUrl) {
+      if (!json.checkoutUrl || typeof json.checkoutUrl !== "string") {
         throw new Error("No checkout URL returned");
       }
 
-      // Keep cart until success so cancel can resume; clear on success page
+      // Only redirect after a valid hosted URL is received
       window.location.href = json.checkoutUrl;
     } catch (err) {
       setError(err instanceof Error ? err.message : "Checkout failed");
@@ -98,10 +188,28 @@ export function CheckoutForm() {
     <section>
       <p className="font-label-md text-antique-gold mb-3">Delivery</p>
       <h1 className="font-headline-lg mb-10">Delivery details</h1>
-      <form className="space-y-10" onSubmit={onSubmit} id={formId}>
+      <form className="space-y-10" onSubmit={onSubmit} id={formId} noValidate>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-          <Field label="First name" placeholder="First name" id="first-name" required disabled={submitting} />
-          <Field label="Last name" placeholder="Last name" id="last-name" required disabled={submitting} />
+          <Field
+            label="First name"
+            placeholder="First name"
+            id="first-name"
+            required
+            disabled={submitting}
+            value={values["first-name"]}
+            error={fieldErrors["first-name"]}
+            onChange={(v) => updateField("first-name", v)}
+          />
+          <Field
+            label="Last name"
+            placeholder="Last name"
+            id="last-name"
+            required
+            disabled={submitting}
+            value={values["last-name"]}
+            error={fieldErrors["last-name"]}
+            onChange={(v) => updateField("last-name", v)}
+          />
         </div>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
           <Field
@@ -111,6 +219,9 @@ export function CheckoutForm() {
             type="email"
             required
             disabled={submitting}
+            value={values.email}
+            error={fieldErrors.email}
+            onChange={(v) => updateField("email", v)}
           />
           <Field
             label="Phone"
@@ -119,35 +230,78 @@ export function CheckoutForm() {
             type="tel"
             required
             disabled={submitting}
+            value={values.phone}
+            error={fieldErrors.phone}
+            onChange={(v) => updateField("phone", v)}
           />
         </div>
-        <Field label="Address" placeholder="Street address" id="address" required disabled={submitting} />
+        <Field
+          label="Address"
+          placeholder="Street address"
+          id="address"
+          required
+          disabled={submitting}
+          value={values.address}
+          error={fieldErrors.address}
+          onChange={(v) => updateField("address", v)}
+        />
         <Field
           label="Apartment, suite (optional)"
           placeholder="Floor, suite"
           id="address-2"
           disabled={submitting}
+          value={values["address-2"]}
+          onChange={(v) => updateField("address-2", v)}
         />
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-          <Field label="City" placeholder="City" id="city" required disabled={submitting} />
-          <Field label="Postcode" placeholder="Postcode" id="postcode" required disabled={submitting} />
+          <Field
+            label="City"
+            placeholder="City"
+            id="city"
+            required
+            disabled={submitting}
+            value={values.city}
+            error={fieldErrors.city}
+            onChange={(v) => updateField("city", v)}
+          />
+          <Field
+            label="Postcode"
+            placeholder="Postcode"
+            id="postcode"
+            required
+            disabled={submitting}
+            value={values.postcode}
+            error={fieldErrors.postcode}
+            onChange={(v) => updateField("postcode", v)}
+          />
           <div>
-            <label htmlFor="country" className="block font-label-md text-[10px] text-on-surface-variant mb-3">
-              Country
+            <label
+              htmlFor="country"
+              className="block font-label-md text-[10px] text-on-surface-variant mb-3"
+            >
+              Country <span className="text-primary" aria-hidden>*</span>
             </label>
             <select
               id="country"
               name="country"
-              className={inputClass}
-              defaultValue="Pakistan"
+              className={`${inputBase} ${fieldErrors.country ? inputErr : inputOk}`}
+              value={values.country}
               disabled={submitting}
               required
+              aria-invalid={Boolean(fieldErrors.country)}
+              aria-describedby={fieldErrors.country ? "country-error" : undefined}
+              onChange={(e) => updateField("country", e.target.value)}
             >
               <option>Pakistan</option>
               <option>United Kingdom</option>
               <option>United States</option>
               <option>United Arab Emirates</option>
             </select>
+            {fieldErrors.country && (
+              <p id="country-error" className="mt-2 text-xs text-primary" role="alert">
+                {fieldErrors.country}
+              </p>
+            )}
           </div>
         </div>
 
@@ -170,7 +324,7 @@ export function CheckoutForm() {
             className="gap-3 w-full md:w-auto"
             disabled={submitting || !hydrated || items.length === 0}
           >
-            {submitting ? "Redirecting…" : "Pay Now"}
+            {submitting ? "Preparing payment…" : "Pay Now"}
             <MaterialIcon name="arrow_forward" className="text-[18px]" />
           </LuxuryButton>
         </div>
@@ -186,6 +340,9 @@ function Field({
   type = "text",
   required,
   disabled,
+  value,
+  error,
+  onChange,
 }: {
   label: string;
   placeholder: string;
@@ -193,20 +350,34 @@ function Field({
   type?: string;
   required?: boolean;
   disabled?: boolean;
+  value: string;
+  error?: string;
+  onChange: (value: string) => void;
 }) {
+  const errorId = `${id}-error`;
   return (
     <div>
       <label htmlFor={id} className="block font-label-md text-[10px] text-on-surface-variant mb-3">
         {label}
+        {required ? (
+          <span className="text-primary" aria-hidden>
+            {" "}
+            *
+          </span>
+        ) : null}
       </label>
       <input
         type={type}
         id={id}
         name={id}
         placeholder={placeholder}
-        className={inputClass}
+        className={`${inputBase} ${error ? inputErr : inputOk}`}
         required={required}
         disabled={disabled}
+        value={value}
+        aria-invalid={Boolean(error)}
+        aria-describedby={error ? errorId : undefined}
+        onChange={(e) => onChange(e.target.value)}
         autoComplete={
           id === "email"
             ? "email"
@@ -225,6 +396,11 @@ function Field({
                         : undefined
         }
       />
+      {error && (
+        <p id={errorId} className="mt-2 text-xs text-primary" role="alert">
+          {error}
+        </p>
+      )}
     </div>
   );
 }
