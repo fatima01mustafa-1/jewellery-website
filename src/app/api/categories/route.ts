@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
-import { categories } from "@/lib/data/categories";
+import { getAllCategories } from "@/lib/db";
 
 export async function GET() {
+  const categories = await getAllCategories();
   return NextResponse.json({ categories });
 }

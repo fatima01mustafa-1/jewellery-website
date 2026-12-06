@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { CheckoutForm } from "@/components/checkout/CheckoutForm";
 import { OrderSummary } from "@/components/checkout/OrderSummary";
 import { Footer } from "@/components/layout/Footer";
+import { BrandLogo } from "@/components/ui/BrandLogo";
 
 export const metadata: Metadata = {
   title: "Checkout",
@@ -13,9 +13,7 @@ export default function CheckoutPage() {
     <>
       <header className="fixed top-0 w-full z-50 bg-background/92 backdrop-blur-md border-b border-outline-variant">
         <div className="flex justify-between items-center px-margin-desktop py-4 md:py-5 max-w-container-max mx-auto">
-          <Link href="/" className="font-display-lg text-headline-md">
-            <span className="italic text-primary">Heritage</span> Lustre
-          </Link>
+          <BrandLogo size="sm" />
           <p className="font-label-md text-[10px] text-on-surface-variant">Secure Checkout</p>
         </div>
       </header>

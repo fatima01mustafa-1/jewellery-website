@@ -1,3 +1,25 @@
+export type ProductMaterial =
+  | "22k-gold"
+  | "kundan"
+  | "polki"
+  | "meenakari"
+  | "pearls"
+  | "emerald"
+  | "ruby";
+
+export type ProductCollection = "bridal" | "festive" | "heritage" | "everyday";
+
+export type ProductSort = "popular" | "price-asc" | "price-desc" | "newest";
+
+export interface ProductFilters {
+  category?: string;
+  minPrice?: number;
+  maxPrice?: number;
+  materials?: ProductMaterial[];
+  collection?: ProductCollection;
+  sort?: ProductSort;
+  q?: string;
+}
 export type ProductCategory =
   | "necklaces"
   | "chokers"
@@ -20,12 +42,14 @@ export interface Product {
   subtitle?: string;
   description: string;
   price: number;
-  currency: "USD" | "GBP";
+  currency: "PKR" | "USD" | "GBP";
   category: ProductCategory;
   images: string[];
   badge?: ProductBadge;
   featured?: boolean;
   bestSeller?: boolean;
+  materials?: ProductMaterial[];
+  collection?: ProductCollection;
   specifications?: Record<string, string>;
   careGuide?: string;
   shippingInfo?: string;

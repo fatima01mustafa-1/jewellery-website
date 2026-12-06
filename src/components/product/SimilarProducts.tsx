@@ -1,4 +1,4 @@
-import { products } from "@/lib/data/products";
+import { getAllProducts, getProductsByCategory } from "@/lib/db";
 import type { Product } from "@/types";
 import { ProductCard } from "@/components/ui/ProductCard";
 import { Container } from "@/components/ui/Container";
@@ -9,13 +9,14 @@ interface SimilarProductsProps {
   current: Product;
 }
 
-export function SimilarProducts({ current }: SimilarProductsProps) {
-  const similar = products
-    .filter((p) => p.id !== current.id && p.category === current.category)
-    .slice(0, 3);
+export async function SimilarProducts({ current }: SimilarProductsProps) {
+  const categoryProducts = await getProductsByCategory(current.category);
+  const similar = categoryProducts.filter((p) => p.id !== current.id).slice(0, 3);
 
   const display =
-    similar.length >= 3 ? similar : products.filter((p) => p.id !== current.id).slice(0, 3);
+    similar.length >= 3
+      ? similar
+      : (await getAllProducts()).filter((p) => p.id !== current.id).slice(0, 3);
 
   return (
     <section className="section-pad border-t border-outline-variant/40 bg-surface-container-low/40">

@@ -1,5 +1,8 @@
-export function formatPrice(amount: number, currency: "USD" | "GBP" = "USD"): string {
-  const locale = currency === "GBP" ? "en-GB" : "en-US";
+export function formatPrice(
+  amount: number,
+  currency: "PKR" | "USD" | "GBP" = "PKR"
+): string {
+  const locale = currency === "PKR" ? "en-PK" : currency === "GBP" ? "en-GB" : "en-US";
   return new Intl.NumberFormat(locale, {
     style: "currency",
     currency,

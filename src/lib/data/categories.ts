@@ -1,29 +1,49 @@
 import type { Category } from "@/types";
+import { products } from "./products";
+
+function countCategory(slug: Category["slug"]) {
+  return products.filter((p) => p.category === slug).length;
+}
 
 export const categories: Category[] = [
   {
     id: "necklaces",
     name: "Necklaces",
     slug: "necklaces",
-    pieceCount: 42,
+    pieceCount: countCategory("necklaces"),
     image: "/images/categories/necklaces-emerald-pearl.png",
-    description:
-      "Ornate antique necklaces with emeralds, pearls, and gold filigree.",
+    description: "Statement necklaces for bridal and festive occasions.",
   },
   {
     id: "chokers",
     name: "Chokers",
     slug: "chokers",
-    pieceCount: 18,
+    pieceCount: countCategory("chokers"),
     image: "/images/categories/chokers-tahitian-rose.png",
-    description: "Vintage chokers with pearl work and regal centerpieces.",
+    description: "Chokers with pearl and stone accents.",
   },
   {
     id: "earrings",
     name: "Earrings",
     slug: "earrings",
-    pieceCount: 56,
+    pieceCount: countCategory("earrings"),
     image: "/images/categories/earrings-bird-pearl.png",
-    description: "Chandelier drops, chandbalis, and heirloom ear chains.",
+    description: "Chandbalis, jhumkas and ear chains.",
+  },
+  {
+    id: "rings",
+    name: "Rings",
+    slug: "rings",
+    pieceCount: countCategory("rings"),
+    image: "/images/products/sovereign-sapphire-band.png",
+    description: "Statement and everyday rings.",
+  },
+  {
+    id: "bracelets",
+    name: "Bracelets",
+    slug: "bracelets",
+    pieceCount: countCategory("bracelets"),
+    image: "/images/products/ruby-blossom-bracelet.png",
+    description: "Bangles, cuffs and bracelets.",
   },
 ];

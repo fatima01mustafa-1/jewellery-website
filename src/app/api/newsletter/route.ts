@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { addNewsletterSubscriber } from "@/lib/db/local-store";
+import { addNewsletterSubscriber } from "@/lib/db";
 
 export async function POST(request: Request) {
   try {

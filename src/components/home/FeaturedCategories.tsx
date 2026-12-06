@@ -1,18 +1,20 @@
-import { categories } from "@/lib/data/categories";
+import { getAllCategories } from "@/lib/db";
 import { Container } from "@/components/ui/Container";
 import { Reveal } from "@/components/ui/Reveal";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { CategoryCard } from "@/components/ui/CategoryCard";
 
-export function FeaturedCategories() {
+export async function FeaturedCategories() {
+  const categories = (await getAllCategories()).slice(0, 3);
+
   return (
     <section className="section-pad bg-background border-t border-outline-variant/40">
       <Container>
         <Reveal className="mb-16 md:mb-20">
           <SectionHeading
-            eyebrow="By Category"
+            eyebrow="Shop by Style"
             title="The Collection"
-            description="Explore curated categories of antique and royal heritage jewellery, each piece selected for provenance and craftsmanship."
+            description="Explore necklaces, chokers, earrings and more — each piece photographed from the jhumK collection."
             align="center"
             className="mx-auto"
           />

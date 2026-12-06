@@ -51,7 +51,7 @@ export function NewsletterForm({ compact, dark }: NewsletterFormProps) {
           onChange={(e) => setEmail(e.target.value)}
           className={`flex-1 ${inputClass}`}
           placeholder="Your email"
-          aria-label="Email for private list"
+          aria-label="Email for newsletter"
         />
         <button
           type="submit"
@@ -78,7 +78,7 @@ export function NewsletterForm({ compact, dark }: NewsletterFormProps) {
           onChange={(e) => setEmail(e.target.value)}
           className={`flex-1 ${inputClass}`}
           placeholder="Your email"
-          aria-label="Email for private list"
+          aria-label="Email for newsletter"
         />
         {dark ? (
           <button

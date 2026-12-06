@@ -1,62 +1,62 @@
 @import "tailwindcss";
 
 @theme {
-  --color-background: #f7f1e8;
-  --color-surface: #fffdf8;
-  --color-surface-warm: #efe5d8;
-  --color-on-surface: #1f1a14;
-  --color-on-surface-variant: #6d6255;
-  --color-primary: #8a6a24;
-  --color-primary-container: #5e4512;
-  --color-on-primary: #fffdf8;
-  --color-on-primary-container: #f7f1e8;
-  --color-royal-gold: #8a6a24;
-  --color-royal-deep: #1e1a12;
-  --color-inverse-on-surface: #f7f1e8;
-  --color-primary-fixed: #c9b07a;
-  --color-primary-fixed-dim: #a8925c;
-  --color-outline-variant: rgba(31, 26, 20, 0.12);
-  --color-outline: rgba(31, 26, 20, 0.22);
-  --color-surface-container: #efe5d8;
-  --color-surface-container-low: #f3ece2;
-  --color-surface-container-high: #e8dfd0;
-  --color-surface-container-lowest: #fffdf8;
-  --color-surface-container-highest: #e0d5c4;
-  --color-surface-variant: #efe5d8;
-  --color-surface-dim: #ebe3d6;
-  --color-surface-bright: #fffdf8;
-  --color-surface-tint: #8a6a24;
-  --color-inverse-surface: #1e1a12;
-  --color-on-background: #1f1a14;
-  --color-tertiary: #8b3a42;
-  --color-tertiary-container: #a84852;
+  /* jhumK palette only — layout/utilities match original design */
+  --color-background: #f1e5d3;
+  --color-surface: #f7eee3;
+  --color-surface-warm: #e8d9c4;
+  --color-on-surface: #291c19;
+  --color-on-surface-variant: #5c4a44;
+  --color-primary: #641c32;
+  --color-primary-container: #4a1525;
+  --color-on-primary: #f7eee3;
+  --color-on-primary-container: #f1e5d3;
+  --color-royal-gold: #b28a48;
+  --color-royal-deep: #291c19;
+  --color-inverse-on-surface: #f1e5d3;
+  --color-primary-fixed: #b28a48;
+  --color-primary-fixed-dim: #8f6e39;
+  --color-outline-variant: rgba(41, 28, 25, 0.12);
+  --color-outline: rgba(41, 28, 25, 0.22);
+  --color-surface-container: #e8d9c4;
+  --color-surface-container-low: #ebe0d0;
+  --color-surface-container-high: #dfd0bb;
+  --color-surface-container-lowest: #faf4ec;
+  --color-surface-container-highest: #d4c4ad;
+  --color-surface-variant: #e8d9c4;
+  --color-surface-dim: #e2d4c0;
+  --color-surface-bright: #faf4ec;
+  --color-surface-tint: #641c32;
+  --color-inverse-surface: #291c19;
+  --color-on-background: #291c19;
+  --color-tertiary: #641c32;
+  --color-tertiary-container: #4a1525;
   --color-on-tertiary: #ffffff;
-  --color-on-tertiary-container: #fffbff;
-  --color-on-tertiary-fixed: #40000a;
-  --color-tertiary-fixed: #f5e8e8;
-  --color-tertiary-fixed-dim: #c9a0a4;
-  --color-on-tertiary-fixed-variant: #6e222c;
-  --color-secondary: #4a6359;
-  --color-secondary-container: #c5e7d9;
+  --color-on-tertiary-container: #f7eee3;
+  --color-on-tertiary-fixed: #3a101c;
+  --color-tertiary-fixed: #f0e0e4;
+  --color-tertiary-fixed-dim: #c9a0a8;
+  --color-on-tertiary-fixed-variant: #6e2a3a;
+  --color-secondary: #174b3d;
+  --color-secondary-container: #c5ddd4;
   --color-on-secondary: #ffffff;
-  --color-on-secondary-container: #3d5249;
-  --color-on-secondary-fixed: #002118;
-  --color-on-secondary-fixed-variant: #2e4d42;
-  --color-secondary-fixed: #c7eadc;
-  --color-secondary-fixed-dim: #accec0;
-  --color-on-primary-fixed: #1f1608;
-  --color-on-primary-fixed-variant: #3d2f0c;
-  --color-on-primary-container: #fffdf8;
+  --color-on-secondary-container: #0f3329;
+  --color-on-secondary-fixed: #041a14;
+  --color-on-secondary-fixed-variant: #1e4a3e;
+  --color-secondary-fixed: #c7e4da;
+  --color-secondary-fixed-dim: #a8c9bd;
+  --color-on-primary-fixed: #2a1008;
+  --color-on-primary-fixed-variant: #3d2a0c;
   --color-on-error: #ffffff;
   --color-error: #ba1a1a;
   --color-error-container: #ffdad6;
   --color-on-error-container: #93000a;
-  --color-ink: #1f1a14;
-  --color-muted: #6d6255;
-  --color-antique-gold: #8a6a24;
-  --color-deep-gold: #5e4512;
-  --color-border-subtle: rgba(31, 26, 20, 0.12);
-  --color-dark-section: #1e1a12;
+  --color-ink: #291c19;
+  --color-muted: #5c4a44;
+  --color-antique-gold: #b28a48;
+  --color-deep-gold: #4a1525;
+  --color-border-subtle: rgba(41, 28, 25, 0.12);
+  --color-dark-section: #291c19;
 
   --spacing-container-max: 1280px;
   --spacing-margin-desktop: 56px;
@@ -108,8 +108,8 @@
     font-size: var(--text-body-md);
     line-height: var(--text-body-md--line-height);
     background-image:
-      radial-gradient(ellipse 120% 80% at 50% -20%, rgba(201, 176, 122, 0.08), transparent 50%),
-      radial-gradient(ellipse 60% 40% at 100% 50%, rgba(239, 229, 216, 0.5), transparent 50%);
+      radial-gradient(ellipse 120% 80% at 50% -20%, rgba(178, 138, 72, 0.08), transparent 50%),
+      radial-gradient(ellipse 60% 40% at 100% 50%, rgba(232, 217, 196, 0.5), transparent 50%);
     background-attachment: fixed;
   }
 
@@ -210,19 +210,19 @@
   }
 
   .lustre-shadow {
-    box-shadow: 0 16px 40px -16px rgba(31, 26, 20, 0.12);
+    box-shadow: 0 16px 40px -16px rgba(41, 28, 25, 0.12);
   }
 
   .lustre-shadow-sm {
-    box-shadow: 0 8px 24px -12px rgba(31, 26, 20, 0.1);
+    box-shadow: 0 8px 24px -12px rgba(41, 28, 25, 0.1);
   }
 
   .champagne-gradient {
     background: linear-gradient(
       165deg,
-      rgba(255, 253, 248, 0.95) 0%,
-      rgba(247, 241, 232, 0.9) 45%,
-      rgba(239, 229, 216, 0.85) 100%
+      rgba(250, 244, 236, 0.95) 0%,
+      rgba(241, 229, 211, 0.9) 45%,
+      rgba(232, 217, 196, 0.85) 100%
     );
   }
 
@@ -235,9 +235,9 @@
     background: linear-gradient(
       90deg,
       transparent,
-      rgba(31, 26, 20, 0.08) 15%,
+      rgba(41, 28, 25, 0.08) 15%,
       var(--color-antique-gold) 50%,
-      rgba(31, 26, 20, 0.08) 85%,
+      rgba(41, 28, 25, 0.08) 85%,
       transparent
     );
   }
