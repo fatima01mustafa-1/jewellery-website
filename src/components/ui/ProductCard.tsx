@@ -6,22 +6,22 @@ import { Badge } from "@/components/ui/Badge";
 
 interface ProductCardProps {
   product: Product;
-  variant?: "grid" | "catalogue" | "compact";
+  variant?: "grid" | "catalogue" | "compact" | "minimal";
 }
 
 export function ProductCard({ product, variant = "grid" }: ProductCardProps) {
   const href = `/products/${product.slug}`;
   const isCompact = variant === "compact";
-  const isCatalogue = variant === "catalogue";
+  const isCatalogue = variant === "catalogue" || variant === "minimal";
 
   const aspectClass = isCompact ? "aspect-[3/4]" : isCatalogue ? "aspect-square" : "aspect-[4/5]";
-  const imagePadding = isCatalogue ? "p-5 md:p-6" : isCompact ? "" : "";
-  const imageFit = isCatalogue ? "object-contain" : "object-cover";
+  const imagePadding = variant === "catalogue" ? "p-5 md:p-6" : "";
+  const imageFit = variant === "catalogue" ? "object-contain" : "object-cover";
 
   return (
     <Link href={href} className="group block">
       <div
-        className={`archival-frame transition-[box-shadow,transform,border-color] duration-300 group-hover:lustre-shadow-sm group-hover:-translate-y-0.5 group-hover:border-primary/20 ${isCompact ? "mb-5" : "mb-5"}`}
+        className={`archival-frame transition-[box-shadow,transform,border-color] duration-300 group-hover:lustre-shadow-sm group-hover:-translate-y-0.5 group-hover:border-primary/20 mb-5`}
       >
         <div className={`archival-frame-inner relative ${aspectClass} overflow-hidden`}>
           <Image

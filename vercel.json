@@ -1,0 +1,8 @@
+{
+  "crons": [
+    {
+      "path": "/api/cron/safepay-events",
+      "schedule": "*/2 * * * *"
+    }
+  ]
+}

@@ -4,6 +4,7 @@ import type { Category } from "@/types";
 
 interface CategoryCardProps {
   category: Category;
+  compact?: boolean;
 }
 
 export function CategoryCard({ category }: CategoryCardProps) {

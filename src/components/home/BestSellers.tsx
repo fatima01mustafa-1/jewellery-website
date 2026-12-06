@@ -1,12 +1,12 @@
 import Link from "next/link";
-import { getBestSellers } from "@/lib/data/products";
+import { getBestSellers } from "@/lib/db";
 import { ProductCard } from "@/components/ui/ProductCard";
 import { Container } from "@/components/ui/Container";
 import { Reveal } from "@/components/ui/Reveal";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 
-export function BestSellers() {
-  const bestSellers = getBestSellers();
+export async function BestSellers() {
+  const bestSellers = await getBestSellers();
 
   return (
     <section className="section-pad bg-surface-container-low/60 border-y border-outline-variant/40 silk-texture">

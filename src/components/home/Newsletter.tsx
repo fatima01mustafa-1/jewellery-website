@@ -9,18 +9,17 @@ export function Newsletter() {
         className="absolute inset-0 opacity-40"
         style={{
           background:
-            "radial-gradient(ellipse 80% 60% at 50% 0%, rgba(138, 106, 36, 0.15), transparent 60%)",
+            "radial-gradient(ellipse 80% 60% at 50% 0%, rgba(178, 138, 72, 0.15), transparent 60%)",
         }}
         aria-hidden
       />
       <Container>
         <Reveal className="relative max-w-xl mx-auto text-center space-y-6">
-          <p className="font-label-md text-primary-fixed">Private List</p>
+          <p className="font-label-md text-primary-fixed">Newsletter</p>
           <h2 className="font-headline-lg text-inverse-on-surface">Join the Circle</h2>
           <div className="gold-rule mx-auto" />
           <p className="text-inverse-on-surface/70 text-sm leading-relaxed max-w-md mx-auto">
-            Early access to new acquisitions, archival releases, and invitation-only private
-            viewings at our Mayfair salon.
+            Be the first to know about new pieces and collection updates from jhumK.
           </p>
           <NewsletterForm dark />
         </Reveal>

@@ -1,6 +1,6 @@
-# Heritage Lustre
+# jhumK
 
-Timeless antique jewellery e-commerce — Next.js full-stack app with local data storage (Supabase-ready).
+Statement jewellery e-commerce — Next.js app with local data storage (Supabase-ready).
 
 ## Getting started
 
@@ -18,7 +18,7 @@ Open [http://localhost:3000](http://localhost:3000).
 | `/` | Homepage |
 | `/collections` | Shop collection with category filters |
 | `/products/[slug]` | Product detail |
-| `/checkout` | Secure checkout |
+| `/checkout` | Checkout |
 
 ## API routes
 
@@ -37,20 +37,11 @@ src/
   lib/data/         # Product & category seed data
   lib/db/           # Local persistence (Supabase later)
   types/            # TypeScript interfaces
-public/images/      # Jewellery photography
-data/               # Local JSON storage
-.cursor/rules/      # Cursor AI project rules
+public/images/      # Jewellery photography (including brand logo)
 ```
 
-## Images
+## Brand
 
-Product photos are organized under `public/images/`:
-
-- `hero/` — Homepage hero
-- `categories/` — Collection category cards
-- `products/` — Individual pieces
-- `craftsmanship/` — Brand story section
-
-## Future: Supabase
-
-Data access is isolated in `src/lib/db/`. When migrating, add Supabase client and replace local store implementations without changing UI components.
+- Name: **jhumK**
+- Palette: champagne `#F1E5D3`, royal wine `#641C32`, antique gold `#B28A48`, emerald `#174B3D`, espresso `#291C19`
+- Logo: `public/images/brand/jhumk-logo.png`

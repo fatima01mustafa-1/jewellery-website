@@ -4,10 +4,11 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { MaterialIcon } from "@/components/ui/MaterialIcon";
+import { BrandLogo } from "@/components/ui/BrandLogo";
 
 const navLinks = [
   { href: "/collections", label: "Collection" },
-  { href: "#heritage", label: "Our Story" },
+  { href: "#about", label: "About" },
 ];
 
 interface NavbarProps {
@@ -16,12 +17,9 @@ interface NavbarProps {
 
 function BrandMark({ className = "" }: { className?: string }) {
   return (
-    <Link href="/" className={`font-display-lg text-headline-md text-on-surface tracking-[0.02em] ${className}`}>
-      <span className="italic text-primary">Heritage</span>
-      <span className="block text-[0.72em] font-normal tracking-[0.28em] uppercase not-italic text-on-surface-variant mt-0.5">
-        Lustre
-      </span>
-    </Link>
+    <span className={`inline-flex justify-center ${className}`}>
+      <BrandLogo size="md" showWordmark priority />
+    </span>
   );
 }
 
@@ -47,14 +45,14 @@ export function Navbar({ variant = "default" }: NavbarProps) {
 
   const barClass = `fixed top-0 w-full z-50 transition-[background-color,box-shadow,border-color,backdrop-filter] duration-300 border-b ${
     scrolled
-      ? "bg-background/92 backdrop-blur-md border-outline-variant shadow-[0_1px_0_rgba(31,26,20,0.04)]"
+      ? "bg-background/92 backdrop-blur-md border-outline-variant shadow-[0_1px_0_rgba(41,28,25,0.04)]"
       : "bg-transparent border-transparent"
   }`;
 
   if (variant === "minimal") {
     return (
       <nav className={barClass} aria-label="Main">
-        <div className="flex items-center justify-between px-margin-desktop py-4 md:py-5 max-w-container-max mx-auto">
+        <div className="flex items-center justify-between px-margin-desktop py-3 md:py-4 max-w-container-max mx-auto">
           <div className="w-20" aria-hidden />
           <BrandMark className="text-center" />
           <NavActions />
@@ -65,7 +63,7 @@ export function Navbar({ variant = "default" }: NavbarProps) {
 
   return (
     <nav className={barClass} aria-label="Main">
-      <div className="hidden md:grid md:grid-cols-[1fr_auto_1fr] items-center px-margin-desktop py-5 max-w-container-max mx-auto gap-4">
+      <div className="hidden md:grid md:grid-cols-[1fr_auto_1fr] items-center px-margin-desktop py-4 max-w-container-max mx-auto gap-4">
         <div className="flex items-center gap-10">
           {navLinks.map((link) => (
             <Link key={link.label} href={link.href} className={linkClass(link.href)}>
@@ -77,11 +75,8 @@ export function Navbar({ variant = "default" }: NavbarProps) {
         <NavActions className="justify-self-end" />
       </div>
 
-      <div className="relative flex md:hidden items-center justify-between px-margin-desktop py-4 max-w-container-max mx-auto">
-        <Link href="/collections" className={linkClass("/collections")}>
-          Collection
-        </Link>
-        <BrandMark className="text-center absolute left-1/2 -translate-x-1/2" />
+      <div className="relative flex md:hidden items-center justify-between px-margin-desktop py-3 max-w-container-max mx-auto gap-3">
+        <BrandLogo size="sm" showWordmark priority className="min-w-0" />
         <NavActions />
       </div>
     </nav>
@@ -91,13 +86,13 @@ export function Navbar({ variant = "default" }: NavbarProps) {
 function NavActions({ className = "" }: { className?: string }) {
   return (
     <div className={`flex items-center gap-4 ${className}`}>
-      <button
-        type="button"
+      <Link
+        href="/collections"
         className="text-on-surface-variant hover:text-primary transition-colors p-1"
-        aria-label="Search"
+        aria-label="Browse collection"
       >
         <MaterialIcon name="search" />
-      </button>
+      </Link>
       <Link
         href="/checkout"
         className="text-on-surface-variant hover:text-primary transition-colors p-1"

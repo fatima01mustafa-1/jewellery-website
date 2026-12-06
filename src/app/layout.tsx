@@ -17,11 +17,14 @@ const hanken = Hanken_Grotesk({
 
 export const metadata: Metadata = {
   title: {
-    default: "Heritage Lustre | Timeless Antique Jewellery",
-    template: "%s | Heritage Lustre",
+    default: "jhumK | Statement Jewellery",
+    template: "%s | jhumK",
   },
   description:
-    "Discover curated royal heritage jewellery, handcrafted to be passed down through generations.",
+    "jhumK — distinctive jewellery for every occasion. Shop necklaces, earrings, bracelets and rings.",
+  icons: {
+    icon: "/images/brand/jhumk-logo.png",
+  },
 };
 
 export default function RootLayout({

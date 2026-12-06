@@ -1,0 +1,55 @@
+---
+description: jhumK project conventions and architecture
+alwaysApply: true
+---
+
+# jhumK
+
+Statement jewellery e-commerce built with **Next.js App Router**, **TypeScript**, and **Tailwind CSS v4**.
+
+## Stack
+
+- Frontend & backend: Next.js 15 (`src/app/`, API routes in `src/app/api/`)
+- Data (current): local TypeScript modules in `src/lib/data/` + JSON files in `data/` via `src/lib/db/repositories/`
+- Data (future): Supabase — do not add Supabase until requested; keep data access behind `src/lib/db/`
+
+## Folder structure
+
+```
+src/app/           # Routes (pages + API)
+src/components/    # UI by domain: layout, home, product, collections, checkout, ui
+src/lib/data/      # Static product/category seed data
+src/lib/db/        # Persistence layer (local now, Supabase later)
+src/types/         # Shared TypeScript types
+public/images/     # brand, hero, categories, products, craftsmanship
+data/              # Local JSON (newsletter subscribers, etc.)
+```
+
+## Design system
+
+| Role | Token | Hex |
+|------|-------|-----|
+| Background | `background` | `#F1E5D3` |
+| Surface | `surface` | `#F7EEE3` |
+| Text | `on-surface` | `#291C19` |
+| Muted | `on-surface-variant` | `#5C4A44` |
+| Primary (CTA) | `primary` | `#641C32` |
+| Primary container | `primary-container` | `#4A1525` |
+| Gold accent | `antique-gold`, `primary-fixed` | `#B28A48` |
+| Emerald accent | `secondary` | `#174B3D` |
+| Dark sections | `dark-section` | `#291C19` |
+
+- Fonts: Playfair Display (display/headlines), Hanken Grotesk (body/labels)
+- Brand mark: `BrandLogo` with logo + **jhumK** wordmark → `/images/brand/jhumk-logo.png`
+- Buttons: `btn-primary` / `btn-outline`
+- Home: Hero → FeaturedCategories → BestSellers → About (`HeritageSection`) → Newsletter
+- Never invent founding years, locations, certificates, shipping guarantees, or contact details
+
+Use `next/image` for product imagery. Preserve genuine client photographs.
+
+## Conventions
+
+- Prefer Server Components; add `"use client"` only for interactivity
+- Reuse `Navbar`, `Footer`, `ProductCard`, `Container`, `BrandLogo`
+- Product URLs: `/products/[slug]`; collections: `/collections?category=`
+- Newsletter writes to `data/newsletter.json`
