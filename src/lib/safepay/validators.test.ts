@@ -7,7 +7,8 @@ import {
 } from "./validators.ts";
 
 describe("validateReporterPayment", () => {
-  const base = {
+  /** Nested docs shape: data.tracker.* */
+  const nested = {
     data: {
       tracker: {
         token: "trk_abc",
@@ -19,8 +20,28 @@ describe("validateReporterPayment", () => {
     },
   };
 
-  it("accepts matching TRACKER_ENDED quote", () => {
-    const r = validateReporterPayment(base, {
+  /** Actual @sfpy/node-core reporter.payments.fetch shape: data.* */
+  const flat = {
+    ok: true,
+    data: {
+      token: "trk_abc",
+      state: "TRACKER_ENDED",
+      purchase_totals: {
+        quote_amount: { currency: "PKR", amount: 150000 },
+      },
+    },
+  };
+
+  it("accepts nested docs TRACKER_ENDED quote", () => {
+    const r = validateReporterPayment(nested, {
+      tracker: "trk_abc",
+      amountPaisa: 150000,
+    });
+    assert.equal(r.ok, true);
+  });
+
+  it("accepts flat SDK TRACKER_ENDED quote", () => {
+    const r = validateReporterPayment(flat, {
       tracker: "trk_abc",
       amountPaisa: 150000,
     });
@@ -28,8 +49,8 @@ describe("validateReporterPayment", () => {
   });
 
   it("rejects non-ended state", () => {
-    const payload = structuredClone(base);
-    payload.data.tracker.state = "TRACKER_ACTIVE";
+    const payload = structuredClone(flat);
+    payload.data.state = "TRACKER_ACTIVE";
     const r = validateReporterPayment(payload, {
       tracker: "trk_abc",
       amountPaisa: 150000,
@@ -38,7 +59,7 @@ describe("validateReporterPayment", () => {
   });
 
   it("rejects amount mismatch", () => {
-    const r = validateReporterPayment(base, {
+    const r = validateReporterPayment(flat, {
       tracker: "trk_abc",
       amountPaisa: 100,
     });
@@ -46,8 +67,8 @@ describe("validateReporterPayment", () => {
   });
 
   it("rejects currency mismatch", () => {
-    const payload = structuredClone(base);
-    payload.data.tracker.purchase_totals.quote_amount.currency = "USD";
+    const payload = structuredClone(flat);
+    payload.data.purchase_totals.quote_amount.currency = "USD";
     const r = validateReporterPayment(payload, {
       tracker: "trk_abc",
       amountPaisa: 150000,

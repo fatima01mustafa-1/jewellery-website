@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import {
-  createHostedCheckoutSession,
-  refreshHostedCheckoutUrl,
+  createPaymentSession,
+  refreshPaymentCheckoutUrl,
 } from "@/lib/safepay/client";
 import { buildRequestFingerprint } from "@/lib/orders/fingerprint";
 import { repriceCart } from "@/lib/orders/pricing";
@@ -74,31 +74,23 @@ export async function POST(request: Request) {
       const open = await getOpenAttempt(existing.id);
       if (open) {
         try {
-          const checkoutUrl = await refreshHostedCheckoutUrl(open.tracker);
+          const session = await refreshPaymentCheckoutUrl(open.tracker);
           return NextResponse.json({
             orderId: existing.id,
             orderNumber: existing.order_number,
-            tracker: open.tracker,
-            checkoutUrl,
+            tracker: session.tracker,
+            checkoutUrl: session.checkoutUrl,
             reused: true,
           });
         } catch {
-          // Tracker/session no longer usable — expire attempt, new tracker on same order
           await updateAttemptStatus(open.tracker, "expired");
         }
       }
 
-      const session = await createHostedCheckoutSession({
+      const session = await createPaymentSession({
         amountPkr: Number(existing.amount_pkr),
         orderId: existing.id,
         orderNumber: existing.order_number,
-        customer: {
-          firstName: existing.first_name,
-          lastName: existing.last_name,
-          email: existing.email,
-          phone: existing.phone,
-          country: existing.country === "Pakistan" ? "PK" : undefined,
-        },
       });
       await createPaymentAttempt(existing.id, session.tracker);
 
@@ -119,17 +111,10 @@ export async function POST(request: Request) {
       amountPkr: priced.amountPkr,
     });
 
-    const session = await createHostedCheckoutSession({
+    const session = await createPaymentSession({
       amountPkr: priced.amountPkr,
       orderId: order.id,
       orderNumber: order.order_number,
-      customer: {
-        firstName: customer.firstName,
-        lastName: customer.lastName,
-        email: customer.email,
-        phone: customer.phone,
-        country: customer.country === "Pakistan" ? "PK" : undefined,
-      },
     });
 
     await createPaymentAttempt(order.id, session.tracker);

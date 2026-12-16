@@ -181,6 +181,30 @@ export async function updateOrderStatus(
   if (error) throw error;
 }
 
+export type OrderItemRecord = {
+  id: string;
+  order_id: string;
+  product_id: string;
+  product_slug: string;
+  name: string;
+  unit_price_pkr: number;
+  quantity: number;
+  line_total_pkr: number;
+};
+
+export async function getOrderItems(
+  orderId: string
+): Promise<OrderItemRecord[]> {
+  const supabase = getSupabaseAdmin();
+  const { data, error } = await supabase
+    .from("order_items")
+    .select("*")
+    .eq("order_id", orderId)
+    .order("created_at", { ascending: true });
+  if (error) throw error;
+  return (data ?? []) as OrderItemRecord[];
+}
+
 /** Mark paid only if still pending (idempotent). */
 export async function markOrderPaidIfPending(
   orderId: string,

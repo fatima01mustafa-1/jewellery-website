@@ -1,9 +1,11 @@
 "use client";
 
 import { useId, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import { MaterialIcon } from "@/components/ui/MaterialIcon";
 import { LuxuryButton } from "@/components/ui/LuxuryButton";
-import { clearCart, useCart } from "@/lib/cart/store";
+import { useCart } from "@/lib/cart/store";
+import { savePendingCheckout } from "@/lib/checkout/pending-session";
 
 const inputBase =
   "w-full bg-transparent border-b py-3.5 text-on-surface placeholder:text-on-surface-variant/50 focus:outline-none transition-colors duration-200 disabled:opacity-60";
@@ -35,7 +37,6 @@ type FormValues = {
 };
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-/** Allows +country, spaces, dashes; requires 10–15 digits */
 const PHONE_RE = /^\+?[\d\s()-]{10,20}$/;
 
 function digitCount(phone: string): number {
@@ -69,6 +70,7 @@ function validateValues(values: FormValues): FieldErrors {
 }
 
 export function CheckoutForm() {
+  const router = useRouter();
   const { items, hydrated } = useCart();
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -98,7 +100,7 @@ export function CheckoutForm() {
     }
   }
 
-  async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
+  async function onContinueToPayment(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (submitting) return;
     setError(null);
@@ -117,8 +119,7 @@ export function CheckoutForm() {
     if (Object.keys(errors).length > 0) {
       setError("Please correct the highlighted fields.");
       const firstKey = Object.keys(errors)[0];
-      const el = document.getElementById(firstKey);
-      el?.focus();
+      document.getElementById(firstKey)?.focus();
       return;
     }
 
@@ -156,10 +157,12 @@ export function CheckoutForm() {
         body: JSON.stringify(payload),
       });
       const json = (await res.json()) as {
-        checkoutUrl?: string;
         alreadyPaid?: boolean;
         error?: string;
+        orderId?: string;
         orderNumber?: string;
+        tracker?: string;
+        checkoutUrl?: string;
       };
 
       if (!res.ok) {
@@ -167,19 +170,26 @@ export function CheckoutForm() {
       }
 
       if (json.alreadyPaid) {
-        clearCart();
         window.location.href = `/checkout/success?order=${encodeURIComponent(json.orderNumber ?? "")}`;
         return;
       }
 
-      if (!json.checkoutUrl || typeof json.checkoutUrl !== "string") {
-        throw new Error("No checkout URL returned");
+      if (!json.tracker || !json.checkoutUrl || !json.orderId || !json.orderNumber) {
+        throw new Error("Payment session incomplete");
       }
 
-      // Only redirect after a valid hosted URL is received
-      window.location.href = json.checkoutUrl;
+      savePendingCheckout({
+        orderId: json.orderId,
+        orderNumber: json.orderNumber,
+        tracker: json.tracker,
+        checkoutUrl: json.checkoutUrl,
+        createdAt: Date.now(),
+      });
+
+      router.push("/checkout/payment");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Checkout failed");
+    } finally {
       setSubmitting(false);
     }
   }
@@ -188,7 +198,12 @@ export function CheckoutForm() {
     <section>
       <p className="font-label-md text-antique-gold mb-3">Delivery</p>
       <h1 className="font-headline-lg mb-10">Delivery details</h1>
-      <form className="space-y-10" onSubmit={onSubmit} id={formId} noValidate>
+      <form
+        className="space-y-10"
+        onSubmit={onContinueToPayment}
+        id={formId}
+        noValidate
+      >
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
           <Field
             label="First name"
@@ -306,12 +321,11 @@ export function CheckoutForm() {
         </div>
 
         <div className="royal-line my-4" />
-
         <div>
-          <p className="font-label-md text-antique-gold mb-3">Payment</p>
+          <p className="font-label-md text-antique-gold mb-3">Next</p>
           <h2 className="font-headline-md mb-4">Payment</h2>
           <p className="text-sm text-on-surface-variant mb-8 leading-relaxed">
-            You will complete payment securely on Safepay Hosted Checkout (sandbox).
+            Continue to review your order, then pay securely with Safepay.
           </p>
           {error && (
             <p className="text-sm text-primary mb-6" role="alert">
@@ -324,7 +338,7 @@ export function CheckoutForm() {
             className="gap-3 w-full md:w-auto"
             disabled={submitting || !hydrated || items.length === 0}
           >
-            {submitting ? "Preparing payment…" : "Pay Now"}
+            {submitting ? "Preparing payment…" : "Continue to payment"}
             <MaterialIcon name="arrow_forward" className="text-[18px]" />
           </LuxuryButton>
         </div>

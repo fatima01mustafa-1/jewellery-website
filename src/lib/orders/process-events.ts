@@ -6,12 +6,12 @@ import {
   validateWebhookRefund,
   validateWebhookSucceeded,
 } from "@/lib/safepay/validators";
+import { confirmOrderPaid } from "@/lib/orders/confirm-paid";
 import {
   applyRefund,
   findOrderByTracker,
   markEventFailed,
   markEventProcessed,
-  markOrderPaidIfPending,
   updateAttemptStatus,
 } from "@/lib/orders/repository";
 import type { PaymentEventRecord } from "@/lib/orders/types";
@@ -72,7 +72,7 @@ export async function processPaymentEvent(
         throw new Error(reporterCheck.reason);
       }
 
-      await markOrderPaidIfPending(order.id, tracker);
+      await confirmOrderPaid(order.id, tracker);
       await markEventProcessed(event.id);
       return;
     }

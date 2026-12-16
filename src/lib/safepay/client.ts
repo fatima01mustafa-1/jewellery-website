@@ -4,11 +4,17 @@ import { getSafepayConfig, pkrToPaisa } from "./config";
 /**
  * Installed SDK: @sfpy/node-core@0.3.7
  *
- * Method mapping (docs name → installed SDK):
- * - payments.session.setup → safepay.payments.session.setup
- * - auth.passport.create → safepay.client.passport.create
- * - checkouts.payment.create → safepay.checkout.createCheckoutUrl ({ env, tbt, tracker, source })
- * - reporter.payments.fetch → safepay.reporter.payments.fetch
+ * Payment path: Express (Hosted) Checkout.
+ *
+ * Advanced Checkout (@sfpy/atoms) CardCapture SETUP succeeds, but every
+ * PAYER_AUTH_ENROLLMENT attempt — browser passport JWT and server merchant
+ * secret — returns 401 "request is not authorized to perform this action".
+ * That matches Safepay rejecting enrollment for this sandbox merchant via the
+ * Order API. Hosted Express remains authorized and is the documented path
+ * when you do not need a fully custom PCI card form.
+ *
+ * Do not pass Safepay customer `user` / checkout `user_id` — Hosted then
+ * switches from merchant `tbt` to a guest JWT and POSTs payments/v3 with 401.
  */
 
 export function createSafepayClient() {
@@ -23,13 +29,6 @@ export type CreateCheckoutSessionInput = {
   amountPkr: number;
   orderId: string;
   orderNumber: string;
-  customer?: {
-    firstName: string;
-    lastName: string;
-    email: string;
-    phone: string;
-    country?: string;
-  };
 };
 
 export type CheckoutSessionResult = {
@@ -37,33 +36,42 @@ export type CheckoutSessionResult = {
   checkoutUrl: string;
 };
 
-export async function createHostedCheckoutSession(
+async function createPassportToken(
+  safepay: InstanceType<typeof Safepay>
+): Promise<string> {
+  const passportRes = await safepay.client.passport.create();
+  const tbt =
+    (typeof passportRes?.data === "string" && passportRes.data) ||
+    (passportRes?.data?.token as string | undefined);
+  if (!tbt) {
+    throw new Error("Safepay passport.create did not return a token");
+  }
+  return tbt;
+}
+
+async function buildHostedCheckoutUrl(
+  safepay: InstanceType<typeof Safepay>,
+  tracker: string
+): Promise<string> {
+  const config = getSafepayConfig();
+  const tbt = await createPassportToken(safepay);
+  return safepay.checkout.createCheckoutUrl({
+    env: "sandbox",
+    tbt,
+    tracker,
+    source: "hosted",
+    redirect_url: `${config.siteUrl}/checkout/success`,
+    cancel_url: `${config.siteUrl}/checkout/cancel`,
+  });
+}
+
+export async function createPaymentSession(
   input: CreateCheckoutSessionInput
 ): Promise<CheckoutSessionResult> {
   const config = getSafepayConfig();
   const safepay = createSafepayClient();
   const amountPaisa = pkrToPaisa(input.amountPkr);
 
-  let userToken: string | undefined;
-  if (input.customer) {
-    try {
-      const customerRes = await safepay.customers.object.create({
-        first_name: input.customer.firstName,
-        last_name: input.customer.lastName,
-        email: input.customer.email,
-        phone_number: input.customer.phone,
-        country: input.customer.country ?? "PK",
-        is_guest: true,
-      });
-      userToken = customerRes?.data?.token as string | undefined;
-    } catch {
-      // Prefill is optional — continue without customer token
-      userToken = undefined;
-    }
-  }
-
-  // Official Express Checkout docs / SDK examples only demonstrate metadata.order_id.
-  // Sending order_number causes: {"error":"unsupported meta key order_number"}
   const sessionRes = await safepay.payments.session.setup({
     merchant_api_key: config.apiKey,
     intent: "CYBERSOURCE",
@@ -73,9 +81,9 @@ export async function createHostedCheckoutSession(
     amount: amountPaisa,
     metadata: {
       order_id: input.orderId,
+      source: "hosted",
     },
     include_fees: false,
-    ...(userToken ? { user: userToken } : {}),
   });
 
   const tracker = sessionRes?.data?.tracker?.token as string | undefined;
@@ -83,43 +91,17 @@ export async function createHostedCheckoutSession(
     throw new Error("Safepay session.setup did not return a tracker token");
   }
 
-  const checkoutUrl = await buildCheckoutUrl(safepay, tracker, userToken);
+  const checkoutUrl = await buildHostedCheckoutUrl(safepay, tracker);
   return { tracker, checkoutUrl };
 }
 
-/** Reuse an existing tracker: mint a new passport and checkout URL (token expiry). */
-export async function refreshHostedCheckoutUrl(
-  tracker: string,
-  userToken?: string
-): Promise<string> {
+/** Reuse an existing tracker: mint a fresh passport + Hosted URL (tbt expires ~1h). */
+export async function refreshPaymentCheckoutUrl(
+  tracker: string
+): Promise<CheckoutSessionResult> {
   const safepay = createSafepayClient();
-  return buildCheckoutUrl(safepay, tracker, userToken);
-}
-
-async function buildCheckoutUrl(
-  safepay: InstanceType<typeof Safepay>,
-  tracker: string,
-  userToken?: string
-): Promise<string> {
-  const config = getSafepayConfig();
-  const passportRes = await safepay.client.passport.create();
-  const tbt =
-    (typeof passportRes?.data === "string" && passportRes.data) ||
-    (passportRes?.data?.token as string | undefined);
-
-  if (!tbt) {
-    throw new Error("Safepay passport.create did not return a token");
-  }
-
-  return safepay.checkout.createCheckoutUrl({
-    env: "sandbox",
-    tbt,
-    tracker,
-    source: "hosted",
-    ...(userToken ? { user_id: userToken } : {}),
-    redirect_url: `${config.siteUrl}/checkout/success`,
-    cancel_url: `${config.siteUrl}/checkout/cancel`,
-  });
+  const checkoutUrl = await buildHostedCheckoutUrl(safepay, tracker);
+  return { tracker, checkoutUrl };
 }
 
 export async function fetchReporterPayment(tracker: string): Promise<unknown> {

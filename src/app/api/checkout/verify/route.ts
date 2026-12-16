@@ -1,10 +1,8 @@
 import { NextResponse } from "next/server";
 import { fetchReporterPayment } from "@/lib/safepay/client";
 import { validateReporterPayment } from "@/lib/safepay/validators";
-import {
-  findOrderByTracker,
-  markOrderPaidIfPending,
-} from "@/lib/orders/repository";
+import { confirmOrderPaid } from "@/lib/orders/confirm-paid";
+import { findOrderByTracker } from "@/lib/orders/repository";
 
 export async function GET(request: Request) {
   try {
@@ -49,7 +47,7 @@ export async function GET(request: Request) {
       });
     }
 
-    await markOrderPaidIfPending(order.id, tracker);
+    await confirmOrderPaid(order.id, tracker);
 
     return NextResponse.json({
       orderId: order.id,
