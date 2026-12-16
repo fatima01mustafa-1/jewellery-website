@@ -2,28 +2,46 @@ export type AmountCheckResult =
   | { ok: true }
   | { ok: false; reason: string };
 
+type ReporterTracker = {
+  token?: string;
+  state?: string;
+  purchase_totals?: {
+    quote_amount?: { currency?: string; amount?: number };
+  };
+};
+
 /**
- * Reporter response shape (Express Checkout docs / installed SDK fetch):
- * data.tracker.token, data.tracker.state,
- * data.tracker.purchase_totals.quote_amount.{currency,amount}
+ * Normalize Reporter payloads.
+ *
+ * Installed `@sfpy/node-core` reporter.payments.fetch returns the tracker on
+ * `data` itself: `{ ok, data: { token, state, purchase_totals } }`.
+ *
+ * Older Express Checkout docs nest it as `data.tracker.{token,state,...}`.
  */
+function extractReporterTracker(reporterResponse: unknown): ReporterTracker | null {
+  const root = reporterResponse as {
+    data?: ReporterTracker & { tracker?: ReporterTracker | string };
+  };
+  const data = root?.data;
+  if (!data || typeof data !== "object") return null;
+
+  if (data.tracker && typeof data.tracker === "object") {
+    return data.tracker;
+  }
+
+  // Actual SDK shape: tracker fields live on `data`
+  if (typeof data.token === "string" || typeof data.state === "string") {
+    return data;
+  }
+
+  return null;
+}
+
 export function validateReporterPayment(
   reporterResponse: unknown,
   expected: { tracker: string; amountPaisa: number; currency?: string }
 ): AmountCheckResult {
-  const root = reporterResponse as {
-    data?: {
-      tracker?: {
-        token?: string;
-        state?: string;
-        purchase_totals?: {
-          quote_amount?: { currency?: string; amount?: number };
-        };
-      };
-    };
-  };
-
-  const tracker = root?.data?.tracker;
+  const tracker = extractReporterTracker(reporterResponse);
   if (!tracker?.token) {
     return { ok: false, reason: "Reporter response missing tracker.token" };
   }
