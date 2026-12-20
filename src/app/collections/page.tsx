@@ -6,21 +6,30 @@ import { CollectionCatalog } from "@/components/collections/CollectionCatalog";
 import { getAllCategories, getAllProducts, getFilteredProducts } from "@/lib/db";
 import { filtersFromSearchParams } from "@/lib/catalog-filters";
 import { getPriceBounds } from "@/lib/db/filter-products";
-
-export const metadata: Metadata = {
-  title: "Collection",
-};
+import { collectionPageMetadata, searchParamsFromRecord } from "@/lib/seo";
 
 interface CollectionsPageProps {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }
 
+export async function generateMetadata({
+  searchParams,
+}: CollectionsPageProps): Promise<Metadata> {
+  const params = searchParamsFromRecord(await searchParams);
+  const [categories, products] = await Promise.all([
+    getAllCategories(),
+    getAllProducts(),
+  ]);
+  return collectionPageMetadata({
+    searchParams: params,
+    categories,
+    products,
+  });
+}
+
 export default async function CollectionsPage({ searchParams }: CollectionsPageProps) {
   const params = await searchParams;
-  const urlParams = new URLSearchParams();
-  Object.entries(params).forEach(([key, val]) => {
-    if (typeof val === "string") urlParams.set(key, val);
-  });
+  const urlParams = searchParamsFromRecord(params);
 
   const allProducts = await getAllProducts();
   const categories = await getAllCategories();
