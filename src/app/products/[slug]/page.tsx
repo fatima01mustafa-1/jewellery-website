@@ -8,6 +8,7 @@ import { ProductInfo } from "@/components/product/ProductInfo";
 import { SimilarProducts } from "@/components/product/SimilarProducts";
 import { Container } from "@/components/ui/Container";
 import { getAllProducts, getProductBySlug } from "@/lib/db";
+import { productNotFoundMetadata, productPageMetadata } from "@/lib/seo";
 
 interface ProductPageProps {
   params: Promise<{ slug: string }>;
@@ -21,8 +22,8 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: ProductPageProps): Promise<Metadata> {
   const { slug } = await params;
   const product = await getProductBySlug(slug);
-  if (!product) return { title: "Product Not Found" };
-  return { title: product.name };
+  if (!product) return productNotFoundMetadata();
+  return productPageMetadata(product);
 }
 
 export default async function ProductPage({ params }: ProductPageProps) {
